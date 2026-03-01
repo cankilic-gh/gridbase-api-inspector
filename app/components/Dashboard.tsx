@@ -97,7 +97,7 @@ export const Dashboard = ({
           <div className="flex items-center gap-2">
             <div className={`w-2 h-2 rounded-full bg-accent-cyan ${newRequestPulse ? "animate-pulse-glow" : ""}`} />
             <h1 className="text-sm font-medium text-text-primary font-mono">
-              GridBase API Inspector
+              APINspect
             </h1>
           </div>
         </div>

@@ -121,12 +121,12 @@ export const HeroSection = ({
         </div>
 
         <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-6">
-          <span className="text-text-primary">GridBase </span>
-          <span className="text-accent-cyan glow-text">Tools</span>
+          <span className="text-text-primary">API</span>
+          <span className="text-accent-cyan glow-text">Nspect</span>
         </h1>
 
         <p className="text-lg md:text-xl text-text-secondary mb-14 max-w-xl mx-auto leading-relaxed">
-          Instant file sharing &amp; webhook inspection. Zero config, zero signup, privacy first.
+          Capture, inspect &amp; debug API requests in real-time. Zero config, zero signup.
         </p>
 
         {/* Mode Cards */}

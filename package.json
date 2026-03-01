@@ -1,16 +1,15 @@
 {
-  "name": "gridbase-api-inspector",
+  "name": "apinspect",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Capture, inspect, and debug HTTP requests in real-time. Free webhook & API testing tool.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": ["webhook", "api-testing", "http-inspector", "request-capture", "api-debugging"],
+  "author": "cankilic",
   "license": "ISC",
   "dependencies": {
     "nanoid": "^5.1.6",

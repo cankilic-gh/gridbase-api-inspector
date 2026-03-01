@@ -25,16 +25,16 @@ export default function Home() {
   useEffect(() => {
     setBaseUrl(window.location.origin);
 
-    const savedMode = localStorage.getItem("gridbase-active-mode") as Mode | null;
+    const savedMode = localStorage.getItem("apinspect-active-mode") as Mode | null;
 
     if (savedMode === "inspector") {
-      const stored = localStorage.getItem("gridbase-inspector-endpoint");
+      const stored = localStorage.getItem("apinspect-inspector-endpoint");
       if (stored) {
         setEndpointId(stored);
         setMode("inspector");
       }
     } else if (savedMode === "files") {
-      const stored = localStorage.getItem("gridbase-filehub-space");
+      const stored = localStorage.getItem("apinspect-filehub-space");
       if (stored) {
         setSpaceId(stored);
         setMode("files");
@@ -43,37 +43,37 @@ export default function Home() {
   }, []);
 
   const handleStartInspector = useCallback(() => {
-    const existing = localStorage.getItem("gridbase-inspector-endpoint");
+    const existing = localStorage.getItem("apinspect-inspector-endpoint");
     const id = existing || generateId();
-    localStorage.setItem("gridbase-inspector-endpoint", id);
-    localStorage.setItem("gridbase-active-mode", "inspector");
+    localStorage.setItem("apinspect-inspector-endpoint", id);
+    localStorage.setItem("apinspect-active-mode", "inspector");
     setEndpointId(id);
     setMode("inspector");
   }, []);
 
   const handleNewEndpoint = useCallback(() => {
     const id = generateId();
-    localStorage.setItem("gridbase-inspector-endpoint", id);
+    localStorage.setItem("apinspect-inspector-endpoint", id);
     setEndpointId(id);
   }, []);
 
   const handleStartFileHub = useCallback(() => {
-    const existing = localStorage.getItem("gridbase-filehub-space");
+    const existing = localStorage.getItem("apinspect-filehub-space");
     const id = existing || generateId();
-    localStorage.setItem("gridbase-filehub-space", id);
-    localStorage.setItem("gridbase-active-mode", "files");
+    localStorage.setItem("apinspect-filehub-space", id);
+    localStorage.setItem("apinspect-active-mode", "files");
     setSpaceId(id);
     setMode("files");
   }, []);
 
   const handleNewSpace = useCallback(() => {
     const id = generateId();
-    localStorage.setItem("gridbase-filehub-space", id);
+    localStorage.setItem("apinspect-filehub-space", id);
     setSpaceId(id);
   }, []);
 
   const handleBack = useCallback(() => {
-    localStorage.removeItem("gridbase-active-mode");
+    localStorage.removeItem("apinspect-active-mode");
     setMode("home");
   }, []);
 
