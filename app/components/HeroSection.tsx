@@ -2,7 +2,13 @@
 
 import { useEffect, useRef } from "react";
 
-export const HeroSection = ({ onStart }: { onStart: () => void }) => {
+export const HeroSection = ({
+  onStartFileHub,
+  onStartInspector,
+}: {
+  onStartFileHub: () => void;
+  onStartInspector: () => void;
+}) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -115,56 +121,73 @@ export const HeroSection = ({ onStart }: { onStart: () => void }) => {
         </div>
 
         <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-6">
-          <span className="text-text-primary">Inspect </span>
-          <span className="text-accent-cyan glow-text">Every Byte</span>
+          <span className="text-text-primary">GridBase </span>
+          <span className="text-accent-cyan glow-text">Tools</span>
         </h1>
 
-        <p className="text-lg md:text-xl text-text-secondary mb-12 max-w-xl mx-auto leading-relaxed">
-          Free, instant webhook testing. Capture, inspect, and debug API
-          requests in real-time.
+        <p className="text-lg md:text-xl text-text-secondary mb-14 max-w-xl mx-auto leading-relaxed">
+          Instant file sharing &amp; webhook inspection. Zero config, zero signup, privacy first.
         </p>
 
-        <button
-          onClick={onStart}
-          className="group relative inline-flex items-center gap-3 px-8 py-4 rounded-xl bg-accent-cyan/10 border border-accent-cyan/20 text-accent-cyan font-medium transition-all hover:bg-accent-cyan/15 hover:border-accent-cyan/30 glow-cyan hover:glow-cyan-strong"
-        >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            className="group-hover:rotate-90 transition-transform duration-300"
+        {/* Mode Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl mx-auto">
+          <button
+            onClick={onStartFileHub}
+            className="group glass rounded-xl p-6 text-left border border-white/[0.06] hover:border-accent-cyan/20 transition-all hover:bg-accent-cyan/[0.03]"
           >
-            <circle cx="12" cy="12" r="10" />
-            <path d="M12 8v8M8 12h8" />
-          </svg>
-          Generate Your Endpoint
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            className="group-hover:translate-x-1 transition-transform"
+            <div className="w-10 h-10 rounded-lg bg-accent-cyan/10 flex items-center justify-center mb-4 group-hover:bg-accent-cyan/15 transition-colors">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-accent-cyan">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </div>
+            <h3 className="text-sm font-medium text-text-primary mb-1">File Sharing</h3>
+            <p className="text-xs text-text-muted leading-relaxed">
+              Upload, share &amp; download files instantly with a link
+            </p>
+            <div className="mt-4 flex items-center gap-1 text-accent-cyan text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+              Open
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="group-hover:translate-x-0.5 transition-transform">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </div>
+          </button>
+
+          <button
+            onClick={onStartInspector}
+            className="group glass rounded-xl p-6 text-left border border-white/[0.06] hover:border-accent-purple/20 transition-all hover:bg-accent-purple/[0.03]"
           >
-            <path d="M5 12h14M12 5l7 7-7 7" />
-          </svg>
-        </button>
+            <div className="w-10 h-10 rounded-lg bg-accent-purple/10 flex items-center justify-center mb-4 group-hover:bg-accent-purple/15 transition-colors">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-accent-purple">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+            </div>
+            <h3 className="text-sm font-medium text-text-primary mb-1">API Inspector</h3>
+            <p className="text-xs text-text-muted leading-relaxed">
+              Capture, inspect &amp; debug webhook requests in real-time
+            </p>
+            <div className="mt-4 flex items-center gap-1 text-accent-purple text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+              Open
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="group-hover:translate-x-0.5 transition-transform">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </div>
+          </button>
+        </div>
 
         <div className="mt-20 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-2xl mx-auto">
           {[
             {
+              icon: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12",
+              title: "Instant Sharing",
+              desc: "Upload & share files with a link",
+            },
+            {
               icon: "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2",
               title: "All Methods",
               desc: "GET, POST, PUT, DELETE, PATCH",
-            },
-            {
-              icon: "M13 2L3 14h9l-1 8 10-12h-9l1-8z",
-              title: "Real-time",
-              desc: "See requests as they arrive",
             },
             {
               icon: "M22 11.08V12a10 10 0 1 1-5.93-9.14",

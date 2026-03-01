@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { nanoid } from "nanoid";
-import { addRequest, getResponseConfig } from "@/lib/store";
-import { CapturedRequest } from "@/lib/types";
+import { addRequest, getResponseConfig, canStoreFiles } from "@/lib/store";
+import { CapturedRequest, CapturedFile } from "@/lib/types";
 
 const MAX_BODY_SIZE = 1024 * 1024;
+const MAX_FILE_REQUEST_SIZE = 10 * 1024 * 1024;
 
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 const RATE_LIMIT = 100;
@@ -49,37 +50,91 @@ async function handleRequest(
   let body: string | null = null;
   let parsedBody: unknown | null = null;
   let bodySize = 0;
+  let files: CapturedFile[] | undefined;
 
   if (req.method !== "GET" && req.method !== "HEAD" && req.method !== "OPTIONS") {
-    try {
-      const rawBody = await req.text();
-      bodySize = new TextEncoder().encode(rawBody).length;
+    const ct = req.headers.get("content-type") || "";
 
-      if (bodySize > MAX_BODY_SIZE) {
-        return NextResponse.json(
-          { error: "Request body too large. Max 1MB." },
-          { status: 413 }
-        );
-      }
+    if (ct.includes("multipart/form-data")) {
+      try {
+        const formData = await req.formData();
+        const fields: Record<string, string> = {};
+        const capturedFiles: CapturedFile[] = [];
+        let totalFileSize = 0;
 
-      body = rawBody;
+        for (const [key, value] of formData.entries()) {
+          if (value instanceof File) {
+            const buffer = Buffer.from(await value.arrayBuffer());
+            totalFileSize += buffer.length;
 
-      const ct = req.headers.get("content-type") || "";
-      if (ct.includes("application/json")) {
-        try {
-          parsedBody = JSON.parse(rawBody);
-        } catch {
-          parsedBody = null;
+            if (totalFileSize > MAX_FILE_REQUEST_SIZE) {
+              return NextResponse.json(
+                { error: "File upload too large. Max 10MB per request." },
+                { status: 413 }
+              );
+            }
+
+            capturedFiles.push({
+              id: nanoid(10),
+              fieldName: key,
+              fileName: value.name,
+              mimeType: value.type || "application/octet-stream",
+              size: buffer.length,
+              base64Data: buffer.toString("base64"),
+            });
+          } else {
+            fields[key] = value;
+          }
         }
-      } else if (ct.includes("application/x-www-form-urlencoded")) {
-        const formData: Record<string, string> = {};
-        new URLSearchParams(rawBody).forEach((v, k) => {
-          formData[k] = v;
-        });
-        parsedBody = formData;
+
+        if (capturedFiles.length > 0) {
+          if (!canStoreFiles(endpointId, totalFileSize)) {
+            return NextResponse.json(
+              { error: "Endpoint file storage limit reached (50MB). Clear old requests to free space." },
+              { status: 507 }
+            );
+          }
+          files = capturedFiles;
+        }
+
+        if (Object.keys(fields).length > 0) {
+          parsedBody = fields;
+          body = JSON.stringify(fields);
+        }
+        bodySize = totalFileSize + new TextEncoder().encode(body || "").length;
+      } catch {
+        body = null;
       }
-    } catch {
-      body = null;
+    } else {
+      try {
+        const rawBody = await req.text();
+        bodySize = new TextEncoder().encode(rawBody).length;
+
+        if (bodySize > MAX_BODY_SIZE) {
+          return NextResponse.json(
+            { error: "Request body too large. Max 1MB." },
+            { status: 413 }
+          );
+        }
+
+        body = rawBody;
+
+        if (ct.includes("application/json")) {
+          try {
+            parsedBody = JSON.parse(rawBody);
+          } catch {
+            parsedBody = null;
+          }
+        } else if (ct.includes("application/x-www-form-urlencoded")) {
+          const formData: Record<string, string> = {};
+          new URLSearchParams(rawBody).forEach((v, k) => {
+            formData[k] = v;
+          });
+          parsedBody = formData;
+        }
+      } catch {
+        body = null;
+      }
     }
   }
 
@@ -100,6 +155,7 @@ async function handleRequest(
     sourceIp,
     timestamp: new Date().toISOString(),
     bodySize,
+    ...(files && { files }),
   };
 
   addRequest(endpointId, captured);

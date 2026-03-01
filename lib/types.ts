@@ -1,3 +1,12 @@
+export interface CapturedFile {
+  id: string;
+  fieldName: string;
+  fileName: string;
+  mimeType: string;
+  size: number;
+  base64Data: string;
+}
+
 export interface CapturedRequest {
   id: string;
   endpointId: string;
@@ -10,6 +19,7 @@ export interface CapturedRequest {
   sourceIp: string | null;
   timestamp: string;
   bodySize: number;
+  files?: CapturedFile[];
 }
 
 export interface ResponseConfig {
@@ -17,6 +27,16 @@ export interface ResponseConfig {
   body: string;
   headers: Record<string, string>;
   delay: number;
+}
+
+export interface SharedFile {
+  id: string;
+  spaceId: string;
+  fileName: string;
+  mimeType: string;
+  size: number;
+  base64Data: string;
+  uploadedAt: string;
 }
 
 export const DEFAULT_RESPONSE_CONFIG: ResponseConfig = {

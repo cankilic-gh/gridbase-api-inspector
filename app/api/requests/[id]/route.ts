@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getRequests } from "@/lib/store";
+import { getRequestsSanitized } from "@/lib/store";
 
 export async function GET(
   req: NextRequest,
@@ -7,7 +7,7 @@ export async function GET(
 ) {
   const { id: endpointId } = await params;
   const since = req.nextUrl.searchParams.get("since") || undefined;
-  const requests = getRequests(endpointId, since);
+  const requests = getRequestsSanitized(endpointId, since);
 
   return NextResponse.json(requests, {
     headers: {

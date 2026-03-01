@@ -5,9 +5,10 @@ import { CapturedRequest } from "@/lib/types";
 import { MethodBadge } from "./MethodBadge";
 import { JsonViewer } from "./JsonViewer";
 import { HeadersTable } from "./HeadersTable";
+import { FilesTab } from "./FilesTab";
 import { formatFullDate, formatBytes } from "@/lib/utils";
 
-type Tab = "overview" | "headers" | "body" | "params";
+type Tab = "overview" | "headers" | "body" | "params" | "files";
 
 export const RequestDetail = ({ request }: { request: CapturedRequest | null }) => {
   const [activeTab, setActiveTab] = useState<Tab>("overview");
@@ -39,11 +40,14 @@ export const RequestDetail = ({ request }: { request: CapturedRequest | null }) 
     );
   }
 
+  const fileCount = request.files?.length || 0;
+
   const tabs: { id: Tab; label: string; count?: number }[] = [
     { id: "overview", label: "Overview" },
     { id: "headers", label: "Headers", count: Object.keys(request.headers).length },
     { id: "body", label: "Body" },
     { id: "params", label: "Params", count: Object.keys(request.queryParams).length },
+    ...(fileCount > 0 ? [{ id: "files" as Tab, label: "Files", count: fileCount }] : []),
   ];
 
   return (
@@ -89,6 +93,9 @@ export const RequestDetail = ({ request }: { request: CapturedRequest | null }) 
         {activeTab === "headers" && <HeadersTable headers={request.headers} />}
         {activeTab === "body" && <BodyTab request={request} />}
         {activeTab === "params" && <ParamsTab params={request.queryParams} />}
+        {activeTab === "files" && request.files && (
+          <FilesTab files={request.files} endpointId={request.endpointId} />
+        )}
       </div>
     </div>
   );

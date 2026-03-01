@@ -3,6 +3,9 @@
 import { useState, useEffect, useCallback } from "react";
 import { HeroSection } from "./components/HeroSection";
 import { Dashboard } from "./components/Dashboard";
+import { FileHub } from "./components/FileHub";
+
+type Mode = "home" | "inspector" | "files";
 
 function generateId(): string {
   const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
@@ -14,28 +17,38 @@ function generateId(): string {
 }
 
 export default function Home() {
+  const [mode, setMode] = useState<Mode>("home");
   const [endpointId, setEndpointId] = useState<string | null>(null);
-  const [showDashboard, setShowDashboard] = useState(false);
+  const [spaceId, setSpaceId] = useState<string | null>(null);
   const [baseUrl, setBaseUrl] = useState("");
 
   useEffect(() => {
     setBaseUrl(window.location.origin);
 
-    const stored = localStorage.getItem("gridbase-inspector-endpoint");
-    const showDash = localStorage.getItem("gridbase-inspector-active");
-    if (stored && showDash === "true") {
-      setEndpointId(stored);
-      setShowDashboard(true);
+    const savedMode = localStorage.getItem("gridbase-active-mode") as Mode | null;
+
+    if (savedMode === "inspector") {
+      const stored = localStorage.getItem("gridbase-inspector-endpoint");
+      if (stored) {
+        setEndpointId(stored);
+        setMode("inspector");
+      }
+    } else if (savedMode === "files") {
+      const stored = localStorage.getItem("gridbase-filehub-space");
+      if (stored) {
+        setSpaceId(stored);
+        setMode("files");
+      }
     }
   }, []);
 
-  const handleStart = useCallback(() => {
+  const handleStartInspector = useCallback(() => {
     const existing = localStorage.getItem("gridbase-inspector-endpoint");
     const id = existing || generateId();
     localStorage.setItem("gridbase-inspector-endpoint", id);
-    localStorage.setItem("gridbase-inspector-active", "true");
+    localStorage.setItem("gridbase-active-mode", "inspector");
     setEndpointId(id);
-    setShowDashboard(true);
+    setMode("inspector");
   }, []);
 
   const handleNewEndpoint = useCallback(() => {
@@ -44,12 +57,27 @@ export default function Home() {
     setEndpointId(id);
   }, []);
 
-  const handleBack = useCallback(() => {
-    localStorage.removeItem("gridbase-inspector-active");
-    setShowDashboard(false);
+  const handleStartFileHub = useCallback(() => {
+    const existing = localStorage.getItem("gridbase-filehub-space");
+    const id = existing || generateId();
+    localStorage.setItem("gridbase-filehub-space", id);
+    localStorage.setItem("gridbase-active-mode", "files");
+    setSpaceId(id);
+    setMode("files");
   }, []);
 
-  if (showDashboard && endpointId) {
+  const handleNewSpace = useCallback(() => {
+    const id = generateId();
+    localStorage.setItem("gridbase-filehub-space", id);
+    setSpaceId(id);
+  }, []);
+
+  const handleBack = useCallback(() => {
+    localStorage.removeItem("gridbase-active-mode");
+    setMode("home");
+  }, []);
+
+  if (mode === "inspector" && endpointId) {
     return (
       <Dashboard
         endpointId={endpointId}
@@ -60,9 +88,23 @@ export default function Home() {
     );
   }
 
+  if (mode === "files" && spaceId) {
+    return (
+      <FileHub
+        spaceId={spaceId}
+        baseUrl={baseUrl}
+        onBack={handleBack}
+        onNewSpace={handleNewSpace}
+      />
+    );
+  }
+
   return (
     <main className="bg-bg-primary min-h-screen dot-grid">
-      <HeroSection onStart={handleStart} />
+      <HeroSection
+        onStartFileHub={handleStartFileHub}
+        onStartInspector={handleStartInspector}
+      />
 
       <footer className="border-t border-white/[0.04] py-8 text-center">
         <p className="text-text-muted text-xs">
