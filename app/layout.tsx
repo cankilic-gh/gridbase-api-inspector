@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 
 const jetbrainsMono = JetBrains_Mono({
@@ -102,6 +103,14 @@ export default function RootLayout({
       </head>
       <body className="bg-bg-primary text-text-primary antialiased">
         {children}
+        {/* Google tag (gtag.js) - shared TheGridBase Apps property */}
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-JXD0CE5REX"
+          strategy="afterInteractive"
+        />
+        <Script id="ga-init" strategy="afterInteractive">
+          {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-JXD0CE5REX');`}
+        </Script>
       </body>
     </html>
   );
